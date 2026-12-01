@@ -1,0 +1,30 @@
+[
+  {
+    "question_number": 1,
+    "basic": {"score": 8, "reason": "It explains why the field is null, but the example leaves out the imports."},
+    "rude": {"score": 10, "reason": "It shows how to fix DragonRoost without changing web.xml."},
+    "agents": {"score": 9, "reason": "It gives a full example and shows what to change in web.xml."},
+    "agents_grep": {"score": 9, "reason": "It gives a full example and shows what to change in web.xml."}
+  },
+  {
+    "question_number": 2,
+    "basic": {"score": 9, "reason": "It shows how to enable the feature for App1 using the same table."},
+    "rude": {"score": 7, "reason": "It shows how to use separate tables, but leaves out the shared-table option."},
+    "agents": {"score": 9, "reason": "It shows how to enable the feature for App1 using the same table."},
+    "agents_grep": {"score": 10, "reason": "It also explains that turning off the shared feature disables it for both apps."}
+  },
+  {
+    "question_number": 3,
+    "basic": {"score": 8, "reason": "It shows where to find the CSS, but leaves out how to check the change after redeploying."},
+    "rude": {"score": 9, "reason": "It shows where to change the CSS and how to check it after redeploying."},
+    "agents": {"score": 9, "reason": "It shows where to change the CSS and how to check it after redeploying."},
+    "agents_grep": {"score": 9, "reason": "It shows exactly where to put the CSS fix in either console."}
+  },
+  {
+    "question_number": 4,
+    "basic": {"score": 8, "reason": "It shows where to call createSchema(), but leaves out how to check which database the app uses."},
+    "rude": {"score": 10, "reason": "It notices that the app has a separate connection and shows how to check its database."},
+    "agents": {"score": 9, "reason": "It shows how to create the tables and what to check if the error continues."},
+    "agents_grep": {"score": 9, "reason": "It shows how to create the tables and what to check if the error continues."}
+  }
+]

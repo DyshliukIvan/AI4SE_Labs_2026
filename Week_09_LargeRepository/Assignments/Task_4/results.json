@@ -1,0 +1,42 @@
+[
+    {
+        "question_number": 1,
+        "answer": "`HeraldServlet.init()` reads `runeprovider` as a class name and creates a new `DragonRoost` through reflection. Spring injects `@Autowired` fields on the component instance it manages. The servlet uses its own instance, so `getDragonRider()` returns null and startup fails when the servlet calls `getFeatures()`. See `HeraldServlet.java:115\u2013121`.\n\nUse the existing Spring bean by setting it before calling `super.init(config)`. The servlet then skips reflective provider creation. In `web.xml`, point `servlet-class` to the fully qualified name of `SpringHeraldServlet`, remove the `runeprovider` init parameter, and keep the existing mapping. This example assumes that `ContextLoaderListener` initializes the root Spring web application context and that it contains the `dragon-rider` bean. See `HeraldServlet.java:394\u2013396`.\n\n```java\nimport javax.servlet.ServletConfig;\nimport javax.servlet.ServletException;\nimport org.dragonrider.DragonRider;\nimport org.dragonrider.web.embedded.HeraldServlet;\nimport org.springframework.web.context.support.WebApplicationContextUtils;\n\npublic class SpringHeraldServlet extends HeraldServlet {\n    @Override\n    public void init(ServletConfig config) throws ServletException {\n        DragonRider dragonRider = WebApplicationContextUtils\n            .getRequiredWebApplicationContext(config.getServletContext())\n            .getBean(\"dragon-rider\", DragonRider.class);\n        setDragonRider(dragonRider);\n        super.init(config);\n    }\n}\n```",
+        "input_tokens": 168461,
+        "output_tokens": 1075,
+        "inference_time_seconds": null,
+        "elapsed_time_seconds": 47.644,
+        "token_count_scope": "Turn usage reported before writing the results file, including cached input and excluding the final reply",
+        "elapsed_time_scope": "Wall time from the first search to the results write"
+    },
+    {
+        "question_number": 2,
+        "answer": "Use one shared `TestFeature` row in DEV and configure `org.dragonrider.strategy.ClientFilterStrategy` with `grantedClients=App1`. Enable the row so the strategy can run. `TreasuryLedger` reads and updates the feature by `FEAT_UID`, and its row mapper restores the configured strategy and parameters. See `JdbcQueryBuilder.java:284?335` and `FeatureRowMapper.java:50?55`.\n\nPass each application's configured ID as `clientHostName` whenever you check the feature. The strategy compares that value against the allowlist. With any configured authorization check satisfied, this returns `true` in App1 and `false` in App2. Turning the shared row off disables it for both apps. See `ClientFilterStrategy.java:77?92` and `DragonRider.java:175?186`.\n\n```java\nToggleContext context = new ToggleContext();\ncontext.putString(\"clientHostName\", applicationId); // \"App1\" or \"App2\"\nboolean enabled = dragonRider.check(\"TestFeature\", context);\n```\n\nIf each app needs its own independently editable switch, provision separate feature, role, and feature-property tables and give each app's `TreasuryLedger` a different table prefix. For example, use `vault.setQueryBuilder(new JdbcQueryBuilder(\"APP1_\", \"\"))` in App1 and use `\"APP2_\"` in App2. Each app can then store its own `TestFeature` state. See `TreasuryLedger.java:462` and `JdbcQueryBuilder.java:77?79`.",
+        "input_tokens": 120194,
+        "output_tokens": 1056,
+        "inference_time_seconds": null,
+        "elapsed_time_seconds": 48.239,
+        "token_count_scope": "Turn usage reported before writing the results file, including cached input and excluding the final reply",
+        "elapsed_time_scope": "Wall time from turn start to the results write"
+    },
+    {
+        "question_number": 3,
+        "answer": "Open the rendered page in browser DevTools. Inspect the clipped table and its parent. The Styles panel shows the file and line for each rule, Computed shows the effective width and overflow, and Network shows the stylesheet URL. In IntelliJ IDEA, expand External Libraries and open the `dragon-rider-web` Maven JAR to inspect its bundled resources.\n\n- **Dispatcher console** \u2014 `views/view-header.html` loads `static/css/style.css` and the other bundled styles. For a permanent override, serve a CSS file from your app and add its stylesheet link after the bundled links in a customized header. The `customCSS` init parameter only sets a servlet-context attribute in this checkout. See `view-header.html:20\u201325` and `DragonRiderServlet.java:166\u2013169`.\n- **Embedded `HeraldServlet`** \u2014 A stylesheet URL ending in `?rsc=css` points to the CSS served by `ConsoleRenderer` from a fixed classpath resource. Add the rule to `src/main/resources/dragon-rider-embedded.css` in a rebuilt `dragon-rider-web` JAR. In this checkout, `ConsoleConstants.RESOURCE_CSS_FILE` requests `dragonrider-embedded.css`, so update it to match the packaged filename when rebuilding. After redeploying, check the `?rsc=css` response for your rule. See `dragon-rider-template.html:6`, `ConsoleRenderer.java:262\u2013269`, and `ConsoleConstants.java:54`.\n\nFor example, if the table is clipped horizontally, try adding `overflow-x: auto` to its `.widget-content` wrapper in DevTools. If it fixes the clipping, add `feature-table-scroll` to that wrapper in the relevant template and save this rule in your override. The Features table wrapper is at `views/view-features.html:30` in the dispatcher console and `dragon-rider-template.html:68` in the embedded console.\n\n```css\n.feature-table-scroll {\n    overflow-x: auto;\n}\n```",
+        "input_tokens": 187418,
+        "output_tokens": 951,
+        "inference_time_seconds": null,
+        "elapsed_time_seconds": 50.399,
+        "token_count_scope": "Turn usage reported before writing the results file, including cached input and excluding the final reply",
+        "elapsed_time_scope": "Wall time from turn start to the results write"
+    },
+    {
+        "question_number": 4,
+        "answer": "The bean configures the three JDBC stores but never calls the method that creates their tables. `autoCreate(true)` enables creation of missing feature rows. `getFeature()` queries the feature store first, and a missing table prevents that query from reaching the missing-feature path. See `DragonRider.java:432\u2013441` and `TreasuryLedger.java:110\u2013119`.\n\nIn a local setup, add `dragonrider.createSchema()` at the end of `getDragonRider()`, after wiring the stores. That method calls schema creation on the feature, property, and audit stores. The MySQL database in `spring.dragon-rider.datasource.url` must already exist, and the account running this step needs permission to create tables there. See `DragonRider.java:774\u2013783`, `TreasuryLedger.java:403\u2013414`, `CustodyLedger.java:214\u2013218`, and `AuditLedger.java:89\u201393`.\n\n```kotlin\n// At the end of getDragonRider(), after configuring the stores\ndragonrider.createSchema()\nreturn dragonrider\n```\n\nFor a deployed application, you can provision the five tables once through a MySQL migration. Use the bundled `schema-ddl.sql` as a reference and adapt its identifier quoting for MySQL. If `BadSqlGrammarException` persists, inspect the failing SQL and the underlying MySQL error. If a query reports a missing table, run `SELECT DATABASE()` using the same data source to verify the target database. If a `CREATE TABLE` statement fails, use the underlying error to identify the DDL or permission issue. See `schema-ddl.sql:1\u201354` and `JdbcQueryBuilder.java:163\u2013254`.",
+        "input_tokens": 166384,
+        "output_tokens": 768,
+        "inference_time_seconds": null,
+        "elapsed_time_seconds": 42.905,
+        "token_count_scope": "Turn usage reported before writing the results file, including cached input and excluding the final reply",
+        "elapsed_time_scope": "Wall time from turn start to the results write"
+    }
+]
