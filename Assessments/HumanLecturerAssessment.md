@@ -45,3 +45,19 @@
 | OS7. Consistency across requirements - consistent language and vocabulary, no semantically contradictive/conflicting requirements | Yes | 0.33 | |
 | OS8. Completeness - Make sure not to ignore requirements from the input documents | Yes | 0.33 | |
 | OS9. Blacklist - if an identified requirement is discarded because it is confiting, or nonsensical, it should also be recorded in separate section with explanation why it was discarded | Yes | 0.33 | |
+
+# Week 05 Designing
+- Awarded: 4b out of 5b
+- Commentary: Breakdown below
+
+## Task 1
+- Awarded: 1.5b
+- Commentary: nice that the discussion delved into implementation and tradeoffs, while implementation is not yet to be decided, planning implementation may help in validating the architecture; I appreciate the student's position - I read it that you took stance at some point towards all the proposals, nice
+
+## Task 2
+- Awarded: 0.5b
+- Commentary: making revisions of ADR is nice; but the main part is somewhat questionable - in decision, I cannot find explict naming of the architecture, there is mention of ready-made services which would imply service-oriented/microservices architecture, but the comparison part mentions monolith as the preferred option; not only the decision needs to be explicit, it should also be justified explicitly
+
+## Task 3
+- Awarded: 2b
+- Commentary: nice that you observed improvement in quality with the skill; there should be at least subjective improvemnt in time - you have to spend less time explaining things to the LLM, tho instead of saving time, you may choose to use the extra time for more meaningful discussions and validations; interesting that the skill prompts the LLM to converse with the user rather than try to be autonomous - that is absolutely fine with skills, based on what you want to use them for; the habit of storing completed (complex) tasks/sessions as skills and reusing them can help you create your own personal toolbox you can rely on
